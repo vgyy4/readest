@@ -38,7 +38,9 @@ android {
                         ?.substringAfter("=")?.trim()?.trim('"', '\'')?.takeIf { it.isNotEmpty() }
                 }
             ?: ""
-        applicationId = "com.bilingify.readest"
+        // Not the official app's id, so the Play Store never offers its updates for this build. Only the
+        // id changes: the namespace (the Kotlin package and the native method names) stays as it is.
+        applicationId = "com.vgyy4.readest"
         minSdk = 26
         targetSdk = 36
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
