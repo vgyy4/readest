@@ -302,6 +302,7 @@ class MediaKeyHandler {
 // no drawing tools the system actions could apply to. Unlike MediaKeyHandler
 // this is passive (no MPRemoteCommandCenter claim, never fires on iPhone),
 // so it stays attached for the app's lifetime.
+@available(iOS 12.1, *)
 class PencilGestureHandler: NSObject, UIPencilInteractionDelegate {
   private weak var webView: WKWebView?
 
@@ -572,7 +573,8 @@ class NativeBridgePlugin: Plugin {
   private var currentOrientationMask: UIInterfaceOrientationMask = .all
   private var originalDelegate: UIApplicationDelegate?
   private var webViewLifecycleManager: WebViewLifecycleManager?
-  private var pencilGestureHandler: PencilGestureHandler?
+  // A PencilGestureHandler where the system has the Pencil API (iOS 12.1+).
+  private var pencilGestureHandler: AnyObject?
   private var traitChangeRegistered = false
 
   // Screen-brightness management. `UIScreen.main.brightness` is a *global*
@@ -607,11 +609,13 @@ class NativeBridgePlugin: Plugin {
 
     // Forward Apple Pencil double-tap / squeeze gestures as native keys for
     // the hardware page turner (#5501).
-    let pencilHandler = PencilGestureHandler(webView: webview)
-    pencilGestureHandler = pencilHandler
-    let pencilInteraction = UIPencilInteraction()
-    pencilInteraction.delegate = pencilHandler
-    webview.addInteraction(pencilInteraction)
+    if #available(iOS 12.1, *) {
+      let pencilHandler = PencilGestureHandler(webView: webview)
+      pencilGestureHandler = pencilHandler
+      let pencilInteraction = UIPencilInteraction()
+      pencilInteraction.delegate = pencilHandler
+      webview.addInteraction(pencilInteraction)
+    }
 
     // The WKWebView never fires the `prefers-color-scheme` media query
     // `change` event while the app stays foregrounded, so observe the

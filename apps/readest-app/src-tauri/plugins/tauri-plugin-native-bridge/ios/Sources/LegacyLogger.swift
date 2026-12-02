@@ -37,4 +37,9 @@ struct Logger {
   func warning(_ message: LogMessage) { write(message, .default) }
   func error(_ message: LogMessage) { write(message, .error) }
   func fault(_ message: LogMessage) { write(message, .fault) }
+
+  // The app also calls `Logger.error("...")` on the type (the Tauri logger's form).
+  static func error(_ message: String) {
+    os_log("%{public}@", type: .error, message)
+  }
 }

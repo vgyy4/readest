@@ -251,7 +251,12 @@ final class ClipUrlController: UIViewController, WKNavigationDelegate {
       overlay.bottomAnchor.constraint(equalTo: view.bottomAnchor),
     ])
 
-    let spinner = UIActivityIndicatorView(style: .large)
+    let spinner: UIActivityIndicatorView
+    if #available(iOS 13.0, *) {
+      spinner = UIActivityIndicatorView(style: .large)
+    } else {
+      spinner = UIActivityIndicatorView(style: .whiteLarge)
+    }
     spinner.color = fg.withAlphaComponent(0.85)
     spinner.translatesAutoresizingMaskIntoConstraints = false
     spinner.startAnimating()
