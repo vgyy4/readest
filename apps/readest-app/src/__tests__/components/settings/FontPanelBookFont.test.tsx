@@ -151,8 +151,8 @@ describe('fonts for all books, or for this book only', () => {
     state.view.defaultFont = 'Sans-serif';
     show();
     const field = document.querySelector('[data-setting-id="settings.font.bookFont"]')!;
-    fireEvent.click(field.querySelector(`[aria-label="Literata"]`)!);
-    await waitFor(() => expect(savedWith('serifFont').at(-1)?.[3]).toBe('Literata'));
+    fireEvent.click(field.querySelector(`[aria-label="Merriweather"]`)!);
+    await waitFor(() => expect(savedWith('serifFont').at(-1)?.[3]).toBe('Merriweather'));
     expect(savedWith('serifFont').at(-1)?.[4]).toBe(true);
   });
 

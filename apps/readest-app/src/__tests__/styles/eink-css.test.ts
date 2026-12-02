@@ -22,4 +22,21 @@ describe('e-ink styles', () => {
   it('draws everything in grey when black and white e-ink is on', () => {
     expect(css).toMatch(/html\[data-eink-bw='true'\]\s*\{\s*filter: grayscale\(1\);/);
   });
+
+  it('draws switches so that on and off differ in more than a tint', () => {
+    const block = (selector: string) => {
+      const from = css.indexOf(`${selector} {`);
+      return css.slice(from, css.indexOf('}', from));
+    };
+    // Off: light track, dark knob. On: dark track, light knob.
+    expect(block("[data-eink='true'] .toggle")).toContain('--tglbg: var(--fallback-b1');
+    expect(block("[data-eink='true'] .toggle")).toContain('background-color: var(--fallback-bc');
+    const on = block(
+      "[data-eink='true'] .toggle:checked,\n[data-eink='true'] .toggle[aria-checked='true']",
+    );
+    expect(on).toContain('--tglbg: var(--fallback-bc');
+    expect(on).toContain('background-color: var(--fallback-b1');
+    // The track colour must not be an oklch() theme() colour, which old WebViews drop.
+    expect(css).not.toMatch(/--tglbg:\s*theme\(/);
+  });
 });

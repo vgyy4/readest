@@ -2,9 +2,10 @@
  * Fonts bundled with the app for reading (all under the SIL Open Font License; see
  * public/fonts/book/LICENSES.md). They work offline, unlike the ones the app fetches from Google, and
  * cover the faces people ask for in a book font: Garamond, Baskerville, Caslon, Georgia's open
- * twin (Gelasio), Source Serif, Literata-like Newsreader, Charter's open cousin (Charis SIL),
- * a slab like Caecilia (Zilla Slab), and sans faces for reference books, with Atkinson Hyperlegible
- * and OpenDyslexic for readers who need them. Only the Latin subsets are bundled; the browser
+ * twin (Gelasio), Source Serif, Literata (the free face closest to Kindle's Bookerly, which is
+ * Amazon's and cannot be bundled), Newsreader, Charter's open cousin (Charis SIL), a slab like
+ * Caecilia (Zilla Slab), and sans faces for reference books, with Atkinson Hyperlegible and
+ * OpenDyslexic for readers who need them. Only the Latin subsets are bundled; the browser
  * downloads a file only when text in that family needs it.
  *
  * Face: [subset, style, weight (a range for variable fonts), file in /fonts/book/].
@@ -25,6 +26,16 @@ export interface BookFont {
 }
 
 export const BOOK_FONTS: BookFont[] = [
+  {
+    family: 'Literata',
+    kind: 'serif',
+    faces: [
+      ['latin', 'italic', '200 900', 'literata-latin-wght-italic.woff2'],
+      ['latin', 'normal', '200 900', 'literata-latin-wght-normal.woff2'],
+      ['latin-ext', 'italic', '200 900', 'literata-latin-ext-wght-italic.woff2'],
+      ['latin-ext', 'normal', '200 900', 'literata-latin-ext-wght-normal.woff2'],
+    ],
+  },
   {
     family: 'EB Garamond',
     kind: 'serif',

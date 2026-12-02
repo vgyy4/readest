@@ -543,7 +543,6 @@ export const SYSTEM_SETTINGS_VERSION = 1;
 
 export const SERIF_FONTS = [
   'Bitter',
-  'Literata',
   'Merriweather',
   'Roboto Slab',
   'Vollkorn',

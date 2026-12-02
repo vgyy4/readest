@@ -711,8 +711,29 @@ input[type='range'].slider-input {
   background-color: theme('colors.base-100') !important;
 }
 
-[data-eink='true'] input[type='checkbox'] {
-  --tglbg: theme('colors.base-100') !important;
+/* DaisyUI switches on e-ink: off is an empty box with the knob on the left, on is a filled box
+ * with the knob on the right, so the state reads without colour or shadow. A .toggle is drawn as
+ * the track in --tglbg (an inset shadow) around a knob that shows the background colour.
+ * Colours go through the --fallback-* variables daisyUI provides, as `theme('colors.base-100')`
+ * is an oklch() that browsers without oklch (older e-ink WebViews) drop. */
+[data-eink='true'] .toggle {
+  --tglbg: var(--fallback-b1, oklch(var(--b1) / 1));
+  color: var(--fallback-bc, oklch(var(--bc) / 1));
+  background-color: var(--fallback-bc, oklch(var(--bc) / 1));
+  border: 2px solid var(--fallback-bc, oklch(var(--bc) / 1));
+  box-shadow:
+    var(--handleoffsetcalculator) 0 0 2px var(--tglbg) inset,
+    0 0 0 2px var(--tglbg) inset;
+}
+
+[data-eink='true'] .toggle:checked,
+[data-eink='true'] .toggle[aria-checked='true'] {
+  --tglbg: var(--fallback-bc, oklch(var(--bc) / 1));
+  background-color: var(--fallback-b1, oklch(var(--b1) / 1));
+}
+
+[data-eink='true'] .toggle:disabled {
+  opacity: 0.5;
 }
 
 /* DaisyUI checkboxes on e-ink: the default unchecked border is a ~20%-opacity

@@ -505,13 +505,16 @@ const ControlPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRes
             data-setting-id='settings.control.einkMode'
           />
         )}
-        {isEink && (appService?.isAndroidApp || appService?.appPlatform === 'web') && (
+        {(appService?.isAndroidApp || appService?.appPlatform === 'web') && (
           <SettingsSwitchRow
             label={_('Black & White Only')}
-            description={_(
-              'Everything is drawn in black and white. Turn off for colour e-ink screens.',
-            )}
-            checked={!isColorEink}
+            description={
+              isEink
+                ? _('Everything is drawn in black and white. Turn off for colour e-ink screens.')
+                : _('Turn on E-Ink Mode to use this')
+            }
+            disabled={!isEink}
+            checked={isEink && !isColorEink}
             onChange={() => setIsColorEink(!isColorEink)}
             data-setting-id='settings.control.colorEinkMode'
           />

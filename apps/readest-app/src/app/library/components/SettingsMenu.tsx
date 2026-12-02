@@ -472,14 +472,13 @@ const SettingsMenu: React.FC<SettingsMenuProps> = ({ onPullLibrary, setIsDropdow
         onClick={() => setPerfMode(nextPerfMode(perfMode))}
       />
       <MenuItem label={_('E-ink mode')} Icon={MdTabletMac} toggled={isEink} onClick={toggleEink} />
-      {isEink && (
-        <MenuItem
-          label={_('Black & white only')}
-          Icon={MdTabletMac}
-          toggled={isBlackAndWhite}
-          onClick={toggleBlackAndWhite}
-        />
-      )}
+      <MenuItem
+        label={_('Black & white only')}
+        description={isEink ? undefined : _('Turn on E-ink mode to use this')}
+        toggled={isEink && isBlackAndWhite}
+        disabled={!isEink}
+        onClick={toggleBlackAndWhite}
+      />
       {user && (hasProfiles(getCachedProfiles()) || isInsideProfile()) && (
         <MenuItem label={_('Switch profile')} Icon={MdSwitchAccount} onClick={leaveProfile} />
       )}
