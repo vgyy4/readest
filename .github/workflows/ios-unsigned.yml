@@ -101,6 +101,12 @@ jobs:
                 -e 's/\.iOS\("1[3-9](\.0)?"\)/.iOS("12.0")/' "$f"
             done
           done
+          # The dialog plugin sets a start folder on its pickers with an iOS 13 property (the
+          # branches for iOS 14+ are already guarded); guard the two that are not.
+          find "$HOME/.cargo/registry/src" -name DialogPlugin.swift -path '*tauri-plugin-dialog*' | while read -r f; do
+            sed -i '' -E 's/^([[:space:]]*)picker\.directoryURL = (.*)$/\1if #available(iOS 13.0, *) { picker.directoryURL = \2 }/' "$f"
+            grep -n "directoryURL" "$f"
+          done
           echo "iOS minimums now:"
           { find "$GITHUB_WORKSPACE" "$HOME/.cargo/registry/src" "$HOME/.cargo/git/checkouts" -name Package.swift -not -path '*/node_modules/*' -not -path '*/.build/*' 2>/dev/null | xargs grep -h "\.iOS(" ; } | sort | uniq -c
 
