@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: 'macOS runner label (try macos-15 or macos-latest if macos-26 is not picked up)'
-        default: 'macos-26'
+        description: 'macOS runner label (macos-latest, or macos-15 / macos-26)'
+        default: 'macos-latest'
   # Runs when this file changes; start the others by hand (Actions > Run workflow).
   push:
     branches: [ccr-03f565fc-tppj75]
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build-ios:
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
