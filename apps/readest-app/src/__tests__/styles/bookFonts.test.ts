@@ -60,6 +60,20 @@ describe('bundled book fonts', () => {
     expect(css).toContain('unicode-range: U+0100-02BA');
   });
 
+  it('has Bookerly, in all four styles, covering every character it has', () => {
+    const bookerly = BOOK_FONTS.find((f) => f.family === 'Bookerly');
+    expect(BOOK_SERIF_FONTS).toContain('Bookerly');
+    expect(bookerly?.faces.map((f) => `${f[1]} ${f[2]}`).sort()).toEqual([
+      'italic 400',
+      'italic 700',
+      'normal 400',
+      'normal 700',
+    ]);
+    const css = getBookFontFaces('https://app.example');
+    const rule = css.slice(css.indexOf('font-family: "Bookerly"'));
+    expect(rule.slice(0, rule.indexOf('}'))).not.toContain('unicode-range');
+  });
+
   it("is mounted in a book's document", async () => {
     const doc = document.implementation.createHTMLDocument('book');
     await mountAdditionalFonts(doc);

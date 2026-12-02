@@ -1,9 +1,9 @@
 /**
- * Fonts bundled with the app for reading (all under the SIL Open Font License; see
+ * Fonts bundled with the app for reading (all under the SIL Open Font License except Bookerly; see
  * public/fonts/book/LICENSES.md). They work offline, unlike the ones the app fetches from Google, and
  * cover the faces people ask for in a book font: Garamond, Baskerville, Caslon, Georgia's open
  * twin (Gelasio), Source Serif, Literata (the free face closest to Kindle's Bookerly, which is
- * Amazon's and cannot be bundled), Newsreader, Charter's open cousin (Charis SIL), a slab like
+ * bundled as well), Newsreader, Charter's open cousin (Charis SIL), a slab like
  * Caecilia (Zilla Slab), and sans faces for reference books, with Atkinson Hyperlegible and
  * OpenDyslexic for readers who need them. Only the Latin subsets are bundled; the browser
  * downloads a file only when text in that family needs it.
@@ -13,7 +13,7 @@
  * Generated from the fontsource packages; keep the list and the files in step.
  */
 export type BookFontFace = [
-  subset: 'latin' | 'latin-ext',
+  subset: 'latin' | 'latin-ext' | 'all',
   style: 'normal' | 'italic',
   weight: string,
   file: string,
@@ -26,6 +26,18 @@ export interface BookFont {
 }
 
 export const BOOK_FONTS: BookFont[] = [
+  {
+    // Amazon's Kindle font, not under the OFL: see public/fonts/book/LICENSES.md. One file per style
+    // with every character the font has, so no subsets.
+    family: 'Bookerly',
+    kind: 'serif',
+    faces: [
+      ['all', 'normal', '400', 'bookerly-400-normal.woff2'],
+      ['all', 'italic', '400', 'bookerly-400-italic.woff2'],
+      ['all', 'normal', '700', 'bookerly-700-normal.woff2'],
+      ['all', 'italic', '700', 'bookerly-700-italic.woff2'],
+    ],
+  },
   {
     family: 'Literata',
     kind: 'serif',
@@ -343,7 +355,7 @@ export const BOOK_SANS_SERIF_FONTS = BOOK_FONTS.filter((f) => f.kind === 'sans')
   (f) => f.family,
 );
 
-const UNICODE_RANGES: Record<BookFontFace[0], string> = {
+const UNICODE_RANGES: Record<Exclude<BookFontFace[0], 'all'>, string> = {
   latin:
     'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
   'latin-ext':
@@ -363,7 +375,6 @@ export const getBookFontFaces = (base: string): string =>
   font-weight: ${weight};
   font-display: swap;
   src: url("${base}/fonts/book/${file}") format("woff2");
-  unicode-range: ${UNICODE_RANGES[subset]};
-}`,
+${subset === 'all' ? '' : `  unicode-range: ${UNICODE_RANGES[subset]};\n`}}`,
     ),
   ).join('\n');
