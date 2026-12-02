@@ -95,7 +95,10 @@ vi.mock('@/app/reader/hooks/useCapturedTurn', () => ({
 import ControlPanel from '@/components/settings/ControlPanel';
 
 const switchOf = (label: string) =>
-  screen.getByText(label).closest('label')?.querySelector('input') as HTMLInputElement;
+  screen
+    .getByText(new RegExp(`^${label}:`))
+    .closest('label')
+    ?.querySelector('input') as HTMLInputElement;
 
 afterEach(cleanup);
 
@@ -105,8 +108,11 @@ describe('Settings > Device > E-ink', () => {
     // Always listed, so it is there to find; it only works with E-Ink Mode on.
     expect(switchOf('Black & White Only').disabled).toBe(true);
 
+    expect(screen.getByText('E-Ink Mode: OFF')).toBeTruthy();
     fireEvent.click(switchOf('E-Ink Mode'));
 
+    expect(screen.getByText('E-Ink Mode: ON')).toBeTruthy();
+    expect(screen.getByText('Black & White Only: ON')).toBeTruthy();
     expect(switchOf('Black & White Only').disabled).toBe(false);
     expect(switchOf('Black & White Only').checked).toBe(true);
   });

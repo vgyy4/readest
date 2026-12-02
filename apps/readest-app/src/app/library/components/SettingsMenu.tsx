@@ -471,9 +471,14 @@ const SettingsMenu: React.FC<SettingsMenuProps> = ({ onPullLibrary, setIsDropdow
         Icon={MdSpeed}
         onClick={() => setPerfMode(nextPerfMode(perfMode))}
       />
-      <MenuItem label={_('E-ink mode')} Icon={MdTabletMac} toggled={isEink} onClick={toggleEink} />
       <MenuItem
-        label={_('Black & white only')}
+        label={`${_('E-ink mode')}: ${isEink ? _('ON') : _('OFF')}`}
+        Icon={MdTabletMac}
+        toggled={isEink}
+        onClick={toggleEink}
+      />
+      <MenuItem
+        label={`${_('Black & white only')}: ${isEink && isBlackAndWhite ? _('ON') : _('OFF')}`}
         description={isEink ? undefined : _('Turn on E-ink mode to use this')}
         toggled={isEink && isBlackAndWhite}
         disabled={!isEink}

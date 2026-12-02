@@ -499,7 +499,7 @@ const ControlPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRes
       <BoxedList title={_('Device')} data-setting-id='settings.control.device'>
         {(appService?.isAndroidApp || appService?.appPlatform === 'web') && (
           <SettingsSwitchRow
-            label={_('E-Ink Mode')}
+            label={`${_('E-Ink Mode')}: ${isEink ? _('ON') : _('OFF')}`}
             checked={isEink}
             onChange={() => setIsEink(!isEink)}
             data-setting-id='settings.control.einkMode'
@@ -507,7 +507,7 @@ const ControlPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRes
         )}
         {(appService?.isAndroidApp || appService?.appPlatform === 'web') && (
           <SettingsSwitchRow
-            label={_('Black & White Only')}
+            label={`${_('Black & White Only')}: ${isEink && !isColorEink ? _('ON') : _('OFF')}`}
             description={
               isEink
                 ? _('Everything is drawn in black and white. Turn off for colour e-ink screens.')
