@@ -23,9 +23,12 @@ enum ImpactFeedbackStyle: String, Decodable {
     case .heavy:
       return .heavy
     case .soft:
-      return .soft
+      // iOS 13 added soft and rigid; the nearest older ones before that.
+      if #available(iOS 13.0, *) { return .soft }
+      return .light
     case .rigid:
-      return .rigid
+      if #available(iOS 13.0, *) { return .rigid }
+      return .heavy
     }
   }
 }
