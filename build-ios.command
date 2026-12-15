@@ -25,7 +25,7 @@ if [ "$LEGACY" = 1 ]; then say "Legacy iOS 12 branch (iPad mini 2 / iPad Air 1)"
 say "Checking Xcode"
 command -v xcodebuild >/dev/null || die "Xcode is not installed. Install it from the App Store, open it once, then run this again."
 xcrun --sdk iphoneos --show-sdk-path >/dev/null 2>&1 || die "Xcode has no iOS SDK. Open Xcode once and let it finish installing its components (or run: sudo xcodebuild -runFirstLaunch)."
-xcodebuild -version | head -1
+xcodebuild -version | sed -n 1p
 
 say "Checking Homebrew, Node, pnpm, Rust"
 if ! command -v brew >/dev/null; then
@@ -177,8 +177,8 @@ export NODE_OPTIONS="--max-old-space-size=6144"
 pnpm tauri ios build --ci || echo "(the export step failed, as expected without signing)"
 
 say "Packaging the IPA"
-APP_BUNDLE="$(find src-tauri/gen/apple -type d -name 'Readest.app' -path '*Products/Applications*' | head -1)"
-[ -n "$APP_BUNDLE" ] || APP_BUNDLE="$(find src-tauri/gen/apple -type d -name 'Readest.app' | head -1)"
+APP_BUNDLE="$(find src-tauri/gen/apple -type d -name 'Readest.app' -path '*Products/Applications*' | sed -n 1p)"
+[ -n "$APP_BUNDLE" ] || APP_BUNDLE="$(find src-tauri/gen/apple -type d -name 'Readest.app' | sed -n 1p)"
 [ -n "$APP_BUNDLE" ] || die "The build did not produce Readest.app. The first error above says why."
 WORK="$(mktemp -d)"
 mkdir -p "$WORK/Payload"
