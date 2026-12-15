@@ -201,12 +201,17 @@ say "Building the app (20 to 40 minutes the first time; later runs are faster)"
 export NODE_OPTIONS="--max-old-space-size=6144"
 # The last step of the tauri build wants a signing identity and fails: that is expected, the .app is
 # already built by then.
-pnpm tauri ios build --ci || echo "(the export step failed, as expected without signing)"
+BUILD_LOG="$HOME/Desktop/Readest-build.log"
+RUST_BACKTRACE=0 pnpm tauri ios build --ci 2>&1 | tee "$BUILD_LOG" || echo "(the export step failed, as expected without signing)"
 
 say "Packaging the IPA"
 APP_BUNDLE="$(find src-tauri/gen/apple -type d -name 'Readest.app' -path '*Products/Applications*' | sed -n 1p)"
 [ -n "$APP_BUNDLE" ] || APP_BUNDLE="$(find src-tauri/gen/apple -type d -name 'Readest.app' | sed -n 1p)"
-[ -n "$APP_BUNDLE" ] || die "The build did not produce Readest.app. The first error above says why."
+if [ -z "$APP_BUNDLE" ]; then
+  printf '\n\033[1;31mThe build did not produce Readest.app. The first errors, from the full log %s:\033[0m\n' "$BUILD_LOG"
+  grep -n -m1 -B1 -A14 -E "panicked at|error(\[E[0-9]+\])?:|Error:" "$BUILD_LOG" | cut -c1-220 || true
+  die "Build failed (see above). Send a photo of that part, or the file $BUILD_LOG."
+fi
 WORK="$(mktemp -d)"
 mkdir -p "$WORK/Payload"
 cp -R "$APP_BUNDLE" "$WORK/Payload/"
