@@ -1,0 +1,45 @@
+name: Print build settings (encrypted)
+
+# Prints the server settings the iOS build needs (repository variables API_BASE_URL, SUPABASE_URL,
+# SUPABASE_ANON_KEY, CF_ACCESS_CLIENT_ID and the secret CF_ACCESS_CLIENT_SECRET) as ENCRYPTED text in
+# the log. This repo is public, so the passphrase is NOT in this file: add it as the repository
+# secret EXPORT_PASSPHRASE (Settings > Secrets and variables > Actions) before running.
+# Decrypt on your Mac with decrypt-build-settings.command. Delete this file when done.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Encrypt and print
+        env:
+          PASS: ${{ secrets.EXPORT_PASSPHRASE }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ vars.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PASS" ]; then
+            echo "Secret EXPORT_PASSPHRASE is not set. Add it in Settings > Secrets and variables > Actions, then run again."
+            exit 1
+          fi
+          for n in API_BASE_URL SUPABASE_URL SUPABASE_ANON_KEY CF_ACCESS_CLIENT_ID CF_ACCESS_CLIENT_SECRET; do
+            [ -n "${!n}" ] || echo "not set in this repository: $n"
+          done
+          {
+            printf 'API_BASE_URL=%q\n' "$API_BASE_URL"
+            printf 'SUPABASE_URL=%q\n' "$SUPABASE_URL"
+            printf 'SUPABASE_ANON_KEY=%q\n' "$SUPABASE_ANON_KEY"
+            printf 'CF_ACCESS_CLIENT_ID=%q\n' "$CF_ACCESS_CLIENT_ID"
+            printf 'CF_ACCESS_CLIENT_SECRET=%q\n' "$CF_ACCESS_CLIENT_SECRET"
+          } | openssl enc -aes-256-cbc -md sha256 -salt -pass env:PASS -a -A > blob.txt
+          echo "Copy everything between the two marker lines (not the markers themselves):"
+          echo "-----BEGIN READEST SETTINGS-----"
+          cat blob.txt; echo
+          echo "-----END READEST SETTINGS-----"
