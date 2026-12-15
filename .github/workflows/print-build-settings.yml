@@ -7,6 +7,11 @@ name: Print build settings (encrypted)
 # Decrypt on your Mac with decrypt-build-settings.command. Delete this file when done.
 on:
   workflow_dispatch:
+  # Runs once when this file is pushed, because workflows that are not on the default branch
+  # cannot be started by hand.
+  push:
+    branches: [ccr-03f565fc-tppj75]
+    paths: ['.github/workflows/print-build-settings.yml']
 
 permissions:
   contents: read
