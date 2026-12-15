@@ -59,6 +59,7 @@ say "Your server settings"
 ENV_FILE="$HOME/.readest-ios-build.env"
 if [ ! -f "$ENV_FILE" ]; then
   echo "First run: asked once, kept only in $ENV_FILE (readable by you only)."
+  echo "Tip: to skip typing, quit and run get-build-settings.command first; it brings them from GitHub."
   echo "Leave the server address empty to build against the app's default server."
   read -r -p "Server address (e.g. https://books.example.com): " API_BASE_URL
   SUPABASE_URL="$API_BASE_URL"

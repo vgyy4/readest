@@ -1,0 +1,61 @@
+name: Export build settings
+
+# Gives YOU the server settings the iOS build needs (repository variables API_BASE_URL, SUPABASE_URL,
+# SUPABASE_ANON_KEY, CF_ACCESS_CLIENT_ID and the secret CF_ACCESS_CLIENT_SECRET), for the local build
+# script. This repo is public, so run logs and artifacts are readable by anyone: nothing is printed.
+# Everything is encrypted to the PUBLIC key of a pair made on your own Mac by
+# get-build-settings.command, so only that Mac can open the result. Delete this file when done.
+on:
+  workflow_dispatch:
+    inputs:
+      public_key_b64:
+        description: 'The base64 public key printed by get-build-settings.command'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Encrypt the settings to your public key
+        env:
+          PUBKEY_B64: ${{ inputs.public_key_b64 }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ vars.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir out
+          echo "$PUBKEY_B64" | base64 -d > pub.pem
+          openssl pkey -pubin -in pub.pem -noout
+          # Only the names of what is missing are printed.
+          for n in API_BASE_URL SUPABASE_URL SUPABASE_ANON_KEY CF_ACCESS_CLIENT_ID CF_ACCESS_CLIENT_SECRET; do
+            [ -n "${!n}" ] || echo "not set in this repository: $n"
+          done
+          {
+            printf 'API_BASE_URL=%q\n' "$API_BASE_URL"
+            printf 'SUPABASE_URL=%q\n' "$SUPABASE_URL"
+            printf 'SUPABASE_ANON_KEY=%q\n' "$SUPABASE_ANON_KEY"
+            printf 'CF_ACCESS_CLIENT_ID=%q\n' "$CF_ACCESS_CLIENT_ID"
+            printf 'CF_ACCESS_CLIENT_SECRET=%q\n' "$CF_ACCESS_CLIENT_SECRET"
+          } > settings.env
+          # A fresh AES key and IV for this file, themselves locked with your RSA public key.
+          KEYHEX=$(openssl rand -hex 32)
+          IVHEX=$(openssl rand -hex 16)
+          openssl enc -aes-256-cbc -K "$KEYHEX" -iv "$IVHEX" -in settings.env -out out/settings.env.enc
+          printf '%s %s' "$KEYHEX" "$IVHEX" | openssl pkeyutl -encrypt -pubin -inkey pub.pem \
+            -pkeyopt rsa_padding_mode:oaep -out out/key.enc
+          rm -f settings.env pub.pem
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-settings-encrypted
+          path: out/
+          retention-days: 1
+          if-no-files-found: error
