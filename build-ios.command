@@ -57,6 +57,15 @@ if ! command -v xcodegen >/dev/null; then
   export PATH="$TOOLS/xcodegen/bin:$PATH"
 fi
 xcodegen --version >/dev/null 2>&1 || die "xcodegen did not start. Try: brew install xcodegen, then run this again."
+
+# Tauri's "ios init" insists on CocoaPods, which cannot be installed without sudo here. This project
+# has no CocoaPods dependencies (Swift Package Manager only), so a do-nothing stand-in is enough.
+if ! command -v pod >/dev/null; then
+  mkdir -p "$TOOLS/bin"
+  printf '#!/bin/sh\n[ "$1" = "--version" ] && echo 1.16.2\nexit 0\n' > "$TOOLS/bin/pod"
+  chmod +x "$TOOLS/bin/pod"
+  export PATH="$TOOLS/bin:$PATH"
+fi
 if ! command -v pnpm >/dev/null; then
   PNPM_VERSION="$(node -p "require('./package.json').packageManager.split('@')[1]")"
   corepack enable 2>/dev/null || npm install -g "pnpm@$PNPM_VERSION"
