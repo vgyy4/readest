@@ -142,8 +142,12 @@ CODE_SIGNING_REQUIRED = NO
 CODE_SIGN_IDENTITY =
 DEVELOPMENT_TEAM =
 PROVISIONING_PROFILE_SPECIFIER =
+# Xcode's script sandbox blocks the network, and the Rust build step has to download Swift packages.
+ENABLE_USER_SCRIPT_SANDBOXING = NO
 EOF
 export XCODE_XCCONFIG_FILE="$NOSIGN"
+git ls-remote https://github.com/Brendonovich/swift-rs HEAD >/dev/null 2>&1 \
+  || echo "WARNING: this Mac cannot reach github.com right now; the Swift package download will fail."
 
 if [ "$LEGACY" = 1 ]; then
   say "Lowering the minimum iOS of the Swift packages to 12"
