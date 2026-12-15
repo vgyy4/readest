@@ -179,7 +179,8 @@ const buildPolyfills = () => {
 const injectPolyfills = (file) => {
   const html = fs.readFileSync(file, 'utf8');
   if (html.includes('legacy-polyfills.js')) return;
-  const tag = '<script src="/legacy-polyfills.js"></script>';
+  const errors = fs.readFileSync(path.join(here, 'legacy-ios12-errors.js'), 'utf8');
+  const tag = `<script>${errors}</script><script src="/legacy-polyfills.js"></script>`;
   const head = /<head[^>]*>/i.exec(html);
   const patched = head
     ? html.slice(0, head.index + head[0].length) + tag + html.slice(head.index + head[0].length)
