@@ -27,17 +27,36 @@ command -v xcodebuild >/dev/null || die "Xcode is not installed. Install it from
 xcrun --sdk iphoneos --show-sdk-path >/dev/null 2>&1 || die "Xcode has no iOS SDK. Open Xcode once and let it finish installing its components (or run: sudo xcodebuild -runFirstLaunch)."
 xcodebuild -version | sed -n 1p
 
-say "Checking Homebrew, Node, pnpm, Rust"
-if ! command -v brew >/dev/null; then
-  for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do [ -x "$b" ] && eval "$("$b" shellenv)"; done
-fi
-command -v brew >/dev/null || die 'Homebrew is not installed. Install it from https://brew.sh (one line in Terminal), then run this again.'
-eval "$(brew shellenv)"
+say "Checking Node, xcodegen, pnpm, Rust"
+# Tools are downloaded as ready-made binaries into ~/.readest-tools (no Homebrew, nothing compiled,
+# nothing needing sudo; delete that folder to undo).
+TOOLS="$HOME/.readest-tools"; mkdir -p "$TOOLS"
+case "$(uname -m)" in arm64) NODE_ARCH=arm64 ;; *) NODE_ARCH=x64 ;; esac
 
 need_node=1
 if command -v node >/dev/null && [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ]; then need_node=0; fi
-if [ "$need_node" = 1 ]; then brew install node@24; export PATH="$(brew --prefix node@24)/bin:$PATH"; fi
-command -v xcodegen >/dev/null || brew install xcodegen
+if [ "$need_node" = 1 ]; then
+  if [ ! -x "$TOOLS/node/bin/node" ]; then
+    echo "Downloading Node 24 (about 40 MB)..."
+    NODE_FILE="$(curl -fsSL https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt | awk -v a="darwin-$NODE_ARCH.tar.gz" '$2 ~ a"$" {print $2; exit}')"
+    [ -n "$NODE_FILE" ] || die "Could not find a Node 24 download. Check your internet connection."
+    rm -rf "$TOOLS/node" "$TOOLS/node.tgz"
+    curl -fSL -o "$TOOLS/node.tgz" "https://nodejs.org/dist/latest-v24.x/$NODE_FILE"
+    mkdir -p "$TOOLS/node" && tar -xzf "$TOOLS/node.tgz" -C "$TOOLS/node" --strip-components 1 && rm -f "$TOOLS/node.tgz"
+  fi
+  export PATH="$TOOLS/node/bin:$PATH"
+fi
+
+if ! command -v xcodegen >/dev/null; then
+  if [ ! -x "$TOOLS/xcodegen/bin/xcodegen" ]; then
+    echo "Downloading xcodegen..."
+    rm -rf "$TOOLS/xcodegen" "$TOOLS/xcodegen.zip"
+    curl -fSL -o "$TOOLS/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+    unzip -q -o "$TOOLS/xcodegen.zip" -d "$TOOLS" && rm -f "$TOOLS/xcodegen.zip"
+  fi
+  export PATH="$TOOLS/xcodegen/bin:$PATH"
+fi
+xcodegen --version >/dev/null 2>&1 || die "xcodegen did not start. Try: brew install xcodegen, then run this again."
 if ! command -v pnpm >/dev/null; then
   PNPM_VERSION="$(node -p "require('./package.json').packageManager.split('@')[1]")"
   corepack enable 2>/dev/null || npm install -g "pnpm@$PNPM_VERSION"
